@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environment
+.venv/
+venv/
+
+# Benchmark outputs (regenerate with python -m robopush.benchmark)
+results/*
+!results/.gitkeep
+# the big experiment is shared so everyone sees the same statistics
+!results/experiment.csv
+!results/experiment_meta.json
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
