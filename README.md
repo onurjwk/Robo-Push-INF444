@@ -6,8 +6,6 @@ INF444 – Intelligence Artificielle. Planification de stockage en entrepôt sur
 
 Bir robot, 2D grid üzerindeki kutuları hedef hücrelere itiyor. Amaç: tüm kutuları hedeflere yerleştiren **en kısa hamle dizisini** bulmak. Karşılaştırılan yöntemler: BFS (baseline), A* (Manhattan ve eşleştirme heuristikleri), A* + deadlock pruning.
 
-Yapılacaklar ve öncelikler: [TODO.md](TODO.md)
-
 ## Kurulum
 
 Python 3.11+ gerekir (3.14 ile test edildi).
@@ -23,7 +21,7 @@ pip install -r requirements.txt
 **En kolayı:** `run.bat` dosyasına çift tıklayın. Hangi klasörden açılırsa açılsın kendi klasörüne geçer ve venv'deki Python ile uygulamayı başlatır; argümanları da iletir (ör. `run.bat --stats`). Komut satırından:
 
 ```powershell
-cd C:\Belgeler\Ders\Yapayzeka\robopush
+cd Robo-Push-INF444
 .\.venv\Scripts\python.exe -m robopush
 ```
 
@@ -36,10 +34,10 @@ python -m robopush --level 3            # doğrudan 3. örnek seviye
 python -m robopush --code 48213-8-3     # doğrudan bir seed seviyesi (seed-N-kutu)
 python -m robopush --random --size 10 --boxes 4    # rastgele seed, 10×10, 4 kutu
 python -m robopush --scale 1.5          # arayüz ölçeği (varsayılan: Windows ekran ölçeği)
-python -m robopush.experiment           # büyük deney -> results/experiment.csv (kaldığı yerden devam eder)
+python -m robopush.experiment           # büyük deney -> results/experiment.csv (~27 dk, kaldığı yerden devam eder)
 python -m robopush.plots                # bütün grafikler PNG (Fransızca) + tables.md -> results/figures/
 python -m robopush.plots --lang both    # Fransızca ve İngilizce
-python -m robopush.plots --report       # rapordaki 3 figür -> report/figures/ (sonra report/ içinde: latexmk)
+python -m robopush.plots --report       # 3 temel figür -> report/figures/
 python -m robopush.benchmark            # 5 solver, levels/ içindeki seviyeler -> results/benchmark.csv
 python -m robopush.benchmark --random 30 --seed 0 --size 8 --boxes 2-5 --time-limit 10
                                         # her kutu sayısı için 30 seed seviyesi, özet tablo -> results/benchmark_random.csv
@@ -61,7 +59,7 @@ Uygulama üç kartlı bir ana ekranla açılır. Her kartta pygame ile çizilmi�
 
 ### İstatistikler (STATISTICS)
 
-`results/experiment.csv` dosyasını okur. Dosya değişirse (deney hâlâ çalışıyorsa) ekrana her girişte yeniden yüklenir.
+`results/experiment.csv` dosyasını okur. **Bu dosya repoda yok**, önce `python -m robopush.experiment` ile üretilmelidir (yoksa ekran boş açılır). Dosya değişirse (deney hâlâ çalışıyorsa) ekrana her girişte yeniden yüklenir.
 - **Solda – CHARTS:** Explored states, Run time, Memory, Solved in time, Pruning effect, Heuristic quality (b\*). `↑`/`↓` ya da `1`–`6`.
 - **Ortada:** oda boyutu filtresi (6×6 / 8×8 / 10×10, `←`/`→`) ve seçili grafik. Fare grafiğin üstündeyken dikey kılavuz çizgi ve bütün solver'ların değerlerini gösteren bir ipucu kutusu çıkar.
 - **Sağda – DATASET + FINDINGS:** koşu sayısı, süre sınırı, sınıra takılan koşular, optimallik kontrolü ("all agree": aynı seviyede bütün solver'lar aynı uzunluk) ve veriden hesaplanan bulgular.
@@ -151,15 +149,13 @@ Tuşlar ekranda piksel tarzı klavye tuşları olarak çiziliyor: tuşun adı ü
 - **Karşılaştırma (C):** Açılır panel, bu seviyede henüz çalışmamış solver'ları arka planda sırayla çalıştırır (her biri en fazla 15 s; önceki koşular yeniden kullanılır). Yan yana üç küçük grafik gösterir: genişletilen durum, süre ve bellekteki durum, her biri log eksende nokta grafiği. Altında çözüm uzunluklarının aynı olduğu (optimallik) ve en az durum açan solver yazar. `↑`/`↓` ile seçilen solver'ın çözümü `ENTER` ile oynatılır.
 - **SOLVER kartı:** her solver kendi renk ve şekliyle gösterilir. Bu seviyede çalışmış olanların sağında bir nokta var: yeşil (çözdü) ya da turuncu (sınır).
 
-Tasarım spesifikasyonları: [docs/prompts/01-gui-redesign.md](docs/prompts/01-gui-redesign.md), [docs/prompts/02-pruning-menu-hidpi.md](docs/prompts/02-pruning-menu-hidpi.md), [docs/prompts/03-statistics-home.md](docs/prompts/03-statistics-home.md)
-
 ## Deney
 
-`python -m robopush.experiment` ızgarası: oda N ∈ {6, 8, 10}, kutu 1 → `max_boxes(N)`, her hücrede 20 seed, 5 solver, koşu başına 10 s sınır, toplam 1.300 koşu (~27 dk). Sonradan eklenen bir solver için aynı komut sadece eksik koşuları çalıştırır ve o solver'ın bellek kalibrasyonunu ekler. Her koşu bir satır olarak hemen `results/experiment.csv` dosyasına yazılır; deney yarıda kesilirse aynı komut kaldığı yerden devam eder. Bu dosya ve `results/experiment_meta.json` (ızgara, makine, tracemalloc kalibrasyonu) git'te, böylece herkes aynı istatistikleri görür.
+`python -m robopush.experiment` ızgarası: oda N ∈ {6, 8, 10}, kutu 1 → `max_boxes(N)`, her hücrede 20 seed, 5 solver, koşu başına 10 s sınır, toplam 1.300 koşu (~27 dk). Sonradan eklenen bir solver için aynı komut sadece eksik koşuları çalıştırır ve o solver'ın bellek kalibrasyonunu ekler. Her koşu bir satır olarak hemen `results/experiment.csv` dosyasına yazılır; deney yarıda kesilirse aynı komut kaldığı yerden devam eder. Yanında `results/experiment_meta.json` (ızgara, makine, tracemalloc kalibrasyonu) yazılır. İkisi de bu repoda yok; aşağıdaki tablolar yazarların kendi makinesinde aldığı sonuçlardır, yeniden çalıştırınca süreler makineye göre değişir.
 
 Ölçülenler (`metrics.py`): durum, çözüm uzunluğu, genişletilen ve saklanan durum (`stored` = uzay karmaşıklığı), `peak_frontier`, budanan itme, süre, düğüm başına süre, `h0`, etkin dallanma faktörü b\* (`N + 1 = 1 + b + … + b^d`). **Sansürlü veri:** süre sınırına takılan koşunun değerleri alt sınırdır. Böyle koşular medyanı etkileyebiliyorsa medyan "≥" ile yazılır ve grafikte içi boş işaretle gösterilir.
 
-**Büyük deney** (13 Aralık, `results/experiment.csv`): 1,300 koşu, hücre başına 20 seed, koşu başına 10 s sınır; 95 koşu sınıra takıldı. 260 seviyenin 252'sini en az bir solver çözüyor; birden çok solver'ın çözdüğü 250 seviyenin hiçbirinde uzunluklar farklı değil (optimallik korunuyor). Walk solver'ı (`astar_walk`) aynı gün eklendi ve aynı makinede, aynı seed'lerle çalıştı.
+**Büyük deney** (13 Aralık): 1,300 koşu, hücre başına 20 seed, koşu başına 10 s sınır; 95 koşu sınıra takıldı. 260 seviyenin 252'sini en az bir solver çözüyor; birden çok solver'ın çözdüğü 250 seviyenin hiçbirinde uzunluklar farklı değil (optimallik korunuyor). Walk solver'ı (`astar_walk`) aynı gün eklendi ve aynı makinede, aynı seed'lerle çalıştı.
 
 Medyan genişletilen durum (parantezde 10 s içinde çözülen seviye oranı; `≥` = alt sınır, bazı koşular sınıra takıldı):
 
@@ -190,12 +186,12 @@ Gözlemler:
 - **Walk:** Matching başlangıçta itme sayısını neredeyse tam buluyor ama gerçek maliyetin sadece %43'ünü görüyor; optimal planların %55'i yürüme. Walk bu yürümeyi ekliyor (başlangıçta %57) ve pruning'li Matching'e göre 8×8 / 5 kutuda %45, 10×10 / 5 kutuda %50 daha az durum açıyor. Durum başına hesabı (robotun yürüme mesafesi) daha pahalı olduğu için süre neredeyse aynı kalıyor; çözülen seviye oranı da aynı (10×10 / 5 kutuda %60).
 - **Pruning:** kazanç kutu sayısıyla büyüyor (8×8'de 1 kutuda %12, 5 kutuda %63); daha çok kutu, daha çok çıkmaz durum demek.
 - **Bellek:** BFS ve A\* gördükleri her durumu sakladığı için bellek zamanla aynı hızda büyüyor. BFS 10×10 / 5 kutuda 10 s içinde ≥ 1,4M durum tutuyor (≈ 430 MB, tracemalloc kalibrasyonuyla); pruning'li A\* 8×8 / 5 kutuda 27K durumla ≈ 7,6 MB, Walk 16K durumla ≈ 5,5 MB.
-- **Sınırlar:** 10×10 / 5 kutuda 10 s sınırı BFS'i 20/20, Manhattan'ı 15/20, Matching'i 13/20, pruning'li A\*'ı ve Walk'u 8/20 seviyede durduruyor. Walk bile başlangıçta gerçek maliyetin %57'sini görüyor. Sıradaki adaylar: yürüme mesafesinin artımlı hesabı, daha çok deadlock deseni, Weighted A\* (TODO 1. bölüm).
+- **Sınırlar:** 10×10 / 5 kutuda 10 s sınırı BFS'i 20/20, Manhattan'ı 15/20, Matching'i 13/20, pruning'li A\*'ı ve Walk'u 8/20 seviyede durduruyor. Walk bile başlangıçta gerçek maliyetin %57'sini görüyor. Sıradaki adaylar: yürüme mesafesinin artımlı hesabı, daha çok deadlock deseni, Weighted A\*.
 
 ## Proje yapısı
 
 ```
-robopush/
+Robo-Push-INF444/
 ├── robopush/
 │   ├── level.py          # Level (statik: duvar, hedef) + State (robot, kutular) + XSB parser
 │   ├── game.py           # kurallar: step(), successors(), is_solved(), replay(), to_lurd()
@@ -223,9 +219,8 @@ robopush/
 │       └── deadlock.py   # ✅ ölü hücreler (statik) + 2×2 donma (dinamik)
 ├── levels/               # seviyeler (.txt, XSB formatı)
 ├── tests/
-├── report/               # rapor: rapport.tex (LaTeX, Fransızca), figures/; report/ içinde latexmk ile derlenir
 ├── run.bat               # çift tıklamayla başlatıcı
-└── results/              # experiment.csv + experiment_meta.json git'te; diğer çıktılar (figures/, benchmark) girmez
+└── results/              # deney ve grafik çıktıları buraya yazılır (git'e girmez)
 ```
 
 ## Modelleme
